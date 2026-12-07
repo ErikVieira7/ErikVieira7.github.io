@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erik Vieira · Portfólio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confiante e direto, um dev júnior se apresentando.
+   IDEA: tela de seleção de personagem de game — o avatar no centro, nome e classe dos lados.
+   PICTURE: boneco 3D em three.js que segue o mouse com a cabeça.
+   COLOUR/TYPE: quase-preto #0b0b0d, vermelho #e3262b, branco; Sora nos títulos, Inter no texto.
+   LAYOUT: hero em três colunas, seções em faixas de largura total, rodapé de contato. */
+:root{color-scheme:dark;--bg:#0b0b0d;--bg2:#141417;--line:#26262b;--ink:#f3f3f4;--mute:#9b9ba3;--red:#e3262b;--red2:#ff5a4e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h2.t{font-size:clamp(32px,4.5vw,48px);margin-bottom:28px}
+h2.t span{color:var(--red)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:rgba(11,11,13,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font:800 20px Sora,sans-serif;text-decoration:none}.logo b{color:var(--red)}
+.links{display:flex;flex-wrap:wrap;gap:4px}
+.links a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px}
+.links a:hover{color:var(--ink);background:var(--bg2)}
+@media(max-width:700px){.links a:not(.k){display:none}}
+</style>
+<nav>
+  <a class="logo" href="#inicio">EV<b>.</b></a>
+  <div class="links">
+    <a href="#sobre">Sobre</a><a href="#servicos">Serviços</a><a href="#carreira">Carreira</a><a href="#projetos">Projetos</a><a class="k" href="#contato">Contato</a>
+  </div>
+</nav>
+
+<style>
+.hero{position:relative;min-height:calc(100vh - 64px);display:grid;grid-template-columns:1fr minmax(300px,1.3fr) 1fr;align-items:center;gap:16px;padding:24px max(5vw,16px) 40px;background:radial-gradient(60% 55% at 50% 45%,#2a0d0f 0%,var(--bg) 70%)}
+.hero .l{text-align:right}
+.hello{font:italic 600 clamp(18px,2vw,24px) Sora,sans-serif;color:var(--red2)}
+.name{font-size:clamp(52px,7vw,96px);font-weight:800}
+.role{font-size:clamp(30px,4vw,52px);font-weight:800;text-transform:uppercase}
+.role small{display:block;font:italic 600 clamp(15px,1.6vw,19px) Sora,sans-serif;color:var(--mute);text-transform:none;margin-bottom:6px}
+.stage{position:relative;height:min(72vh,640px)}
+#layer{position:fixed;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none;will-change:transform}
+#layer::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50% 50% 24px 24px;background:radial-gradient(70% 70% at 50% 40%,#3a1114,rgba(20,20,23,.92));border:1px solid var(--line);opacity:var(--p,0)}
+#layer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.btn.p{background:var(--red);border-color:var(--red)}
+.btn:hover{border-color:var(--red2)}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--mute);font-size:13px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center}.hero .l{text-align:center;order:1}.stage{order:2;height:56vh}.hero .r{order:3}.cta{justify-content:center}.hint{display:none}}
+</style>
+<header class="hero" id="inicio">
+  <div class="l">
+    <div class="hello">Olá! Eu sou</div>
+    <h1 class="name">Erik</h1>
+  </div>
+  <div class="stage" id="stage" aria-label="Avatar 3D do Erik, que acompanha o cursor com a cabeça" role="img"><div class="load" id="load">Carregando o avatar…</div></div>
+  <div class="r">
+    <h2 class="role"><small>sou desenvolvedor</small>Full&nbsp;Stack Júnior</h2>
+    <div class="cta"><a class="btn p" href="#projetos">Ver projetos</a><a class="btn" href="#contato">Falar comigo</a></div>
+  </div>
+  <div class="hint">Mexa o mouse 👀</div>
+</header>
+<div id="layer" aria-hidden="true"></div>
+
+<style>
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,72px);align-items:start}
+.about p{color:#d6d6da;font-size:17px;max-width:62ch;margin:0 0 14px}
+.facts{display:grid;gap:12px}
+.fact{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.fact b{display:block;font:800 30px Sora,sans-serif;color:var(--red2)}
+.fact span{color:var(--mute);font-size:15px}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sobre"><div class="wrap about">
+  <div class="reveal">
+    <h2 class="t">Sobre <span>mim</span></h2>
+    <p>Sou de Niterói (RJ), formado em Análise e Desenvolvimento de Sistemas pela Estácio. Trabalho com TI numa assessoria contábil, onde cuido de suporte, infraestrutura e dos sistemas internos — e foi ali que comecei a resolver problemas reais escrevendo código.</p>
+    <p>Gosto de criar coisas que as pessoas usam de verdade: um sistema que tirou do papel o controle de certificados digitais, um app de jogos que meus amigos jogam toda sexta e sites para pequenos negócios.</p>
+  </div>
+  <div class="facts reveal">
+    <div class="fact"><b>361</b><span>empresas clientes acompanhadas pelo sistema de certificados que eu criei</span></div>
+    <div class="fact"><b>13</b><span>jogos de grupo publicados no Sexta!</span></div>
+    <div class="fact"><b>ADS</b><span>Análise e Desenvolvimento de Sistemas · Estácio · 2026</span></div>
+  </div>
+</div></section>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px;transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--red);transform:translateY(-3px)}
+.card h3{font-size:21px;margin-bottom:10px}
+.card p{color:var(--mute);margin:0;font-size:15.5px}
+.ico{width:42px;height:42px;border-radius:12px;background:#2a0d0f;display:grid;place-items:center;margin-bottom:16px}
+.ico svg{width:22px;height:22px;stroke:var(--red2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<section class="band" id="servicos" style="background:var(--bg2)"><div class="wrap">
+  <h2 class="t reveal">O que eu <span>faço</span></h2>
+  <div class="svc">
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></div><h3>Sistemas web</h3><p>Aplicações em Node.js e Express, do banco de dados à tela, com integrações de API.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></div><h3>Sites para negócios</h3><p>Sites rápidos e bem posicionados para pequenos negócios, com manutenção mensal.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>Apps e PWAs</h3><p>Web apps instaláveis e multijogador em tempo real, publicados na Vercel.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><h3>Suporte e infraestrutura</h3><p>Help desk, servidores, redes e manutenção para escritórios de até dezenas de usuários.</p></div>
+  </div>
+</div></section>
+
+<style>
+.tl{position:relative;display:grid;gap:22px;padding-left:28px;max-width:820px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.step{position:relative}
+.step::before{content:"";position:absolute;left:-28px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--red)}
+.when{color:var(--red2);font-weight:600;font-size:14px;white-space:nowrap}
+.step h3{font-size:22px;margin:4px 0 2px}
+.step .at{color:var(--ink);font-weight:500}
+.step p{color:var(--mute);margin:6px 0 0}
+</style>
+<section class="band" id="carreira"><div class="wrap">
+  <h2 class="t reveal">Minha <span>carreira</span></h2>
+  <div class="tl">
+    <div class="step reveal"><div class="when">abr 2026 — hoje</div><h3>Auxiliar de TI</h3><div class="at">Álamo Assessoria Contábil · Niterói</div><p>Suporte técnico, infraestrutura e sistemas administrativos para uma equipe de cerca de 30 pessoas. Criei do zero o sistema interno de gestão de certificados digitais.</p></div>
+    <div class="step reveal"><div class="when">jul 2025 — abr 2026</div><h3>Estagiário de TI</h3><div class="at">Tecniti Tecnologia · Niterói</div><p>Help desk externo nas empresas clientes: pacote Office, servidores e manutenção presencial.</p></div>
+    <div class="step reveal"><div class="when">até dez 2026</div><h3>Análise e Desenvolvimento de Sistemas</h3><div class="at">Estácio de Sá · campus Niterói</div><p>Graduação tecnológica, com projetos em Python e Big Data.</p></div>
+  </div>
+</div></section>
+
+<style>
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.pj{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.shot{height:170px;display:grid;place-items:center;font:800 34px Sora,sans-serif}
+.pj .in{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pj h3{font-size:22px}
+.pj p{color:var(--mute);margin:0;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tags span{font-size:13px;padding:4px 10px;border-radius:999px;background:#1d1d21;color:#c9c9cf}
+.pj a.go{color:var(--red2);font-weight:600;text-decoration:none}
+</style>
+<section class="band" id="projetos" style="background:var(--bg2)"><div class="wrap">
+  <h2 class="t reveal">Projetos <span>em destaque</span></h2>
+  <div class="proj">
+    <article class="pj reveal" style="background:var(--bg)"><div class="shot" style="background:linear-gradient(135deg,#e3262b,#7a0f12)">Sexta!</div><div class="in"><h3>Sexta! — jogos de grupo</h3><p>Web app instalável com jogos para jogar com os amigos pessoalmente: Impostor, Stop, Sinuca, um Uno da casa e mais. Salas privadas com vários celulares em tempo real.</p><a class="go" href="https://sexta-iota.vercel.app">sexta-iota.vercel.app ↗</a><div class="tags"><span>JavaScript</span><span>PWA</span><span>Upstash Redis</span><span>Vercel</span></div></div></article>
+    <article class="pj reveal" style="background:var(--bg)"><div class="shot" style="background:linear-gradient(135deg,#1d1d21,#3a3a42)">CERT</div><div class="in"><h3>Gestão de certificados digitais</h3><p>Sistema interno que acompanha os vencimentos dos certificados das empresas clientes, ordena por urgência e envia lembretes automáticos pelo WhatsApp.</p><div class="tags"><span>Node.js</span><span>Express</span><span>Excel</span><span>WhatsApp Business API</span><span>Cloudflare Tunnel</span></div></div></article>
+    <article class="pj reveal" style="background:var(--bg)"><div class="shot" style="background:linear-gradient(135deg,#f3f3f4,#9b9ba3);color:#0b0b0d">Zukk Web</div><div class="in"><h3>Zukk Web</h3><p>Meu negócio de sites para pequenos negócios — barbearias, restaurantes e prestadores de serviço — com manutenção mensal e versões em português, inglês e espanhol.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SEO</span></div></div></article>
+  </div>
+</div></section>
+
+<style>
+.stack{display:flex;flex-wrap:wrap;gap:10px}
+.stack span{padding:12px 18px;border:1px solid var(--line);border-radius:12px;font-weight:600;background:var(--bg2)}
+.stack span:hover{border-color:var(--red)}
+</style>
+<section class="band" id="tecnologias"><div class="wrap">
+  <h2 class="t reveal">Minhas <span>tecnologias</span></h2>
+  <div class="stack reveal">
+    <span>JavaScript</span><span>Node.js</span><span>Express</span><span>Python</span><span>HTML</span><span>CSS</span><span>three.js</span><span>Redis</span><span>Git</span><span>Vercel</span><span>Cloudflare</span><span>Excel</span><span>Inglês intermediário</span>
+  </div>
+</div></section>
+
+<style>
+.contact{text-align:center;background:radial-gradient(60% 80% at 50% 100%,#2a0d0f,var(--bg) 70%)}
+.contact p{color:var(--mute);max-width:52ch;margin:0 auto 22px}
+.mail{font:600 clamp(18px,3vw,28px) Sora,sans-serif;word-break:break-all}
+.copy{margin-top:18px;cursor:pointer;color:var(--ink);background:transparent;font:inherit}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:24px 16px;border-top:1px solid var(--line)}
+</style>
+<section class="band contact" id="contato"><div class="wrap">
+  <h2 class="t reveal">Vamos <span>conversar?</span></h2>
+  <p class="reveal">Estou aberto a vagas de desenvolvedor júnior e de suporte N1/N2 no Rio de Janeiro, e a projetos de sites.</p>
+  <a class="mail reveal" href="mailto:erik.v.almeida@gmail.com">erik.v.almeida@gmail.com</a><br>
+  <button class="btn copy" id="copy" type="button">Copiar e-mail</button>
+  <div class="cta" style="justify-content:center"><a class="btn" href="https://github.com/ErikVieira7">GitHub</a><a class="btn" href="https://www.linkedin.com/in/erikvieiradev">LinkedIn</a></div>
+</div></section>
+<footer>© 2026 Erik Vieira · Niterói, RJ</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+/* ---------- Cores do boneco: ajuste aqui ---------- */
+const C = {skin:0xc8956f, skinDark:0xad7b57, hair:0x1a1310, eye:0x140d0b, mouth:0x6b2a22, hoodie:0xa3141b, hoodieDark:0x7a0e14, string:0xf1ede8};
+
+const stage = document.getElementById('stage');
+const layer = document.getElementById('layer');
+const load = document.getElementById('load');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!window.THREE) { load.textContent = 'Não foi possível carregar o 3D.'; }
+else {
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  layer.appendChild(renderer.domElement);
+  load.remove();
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  camera.position.set(0, 2.2, 11);
+  camera.lookAt(0, 1.9, 0);
+
+  THREE.ColorManagement.legacyMode = false;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.85;
+  if (THREE.RoomEnvironment) {
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  }
+  const key = new THREE.DirectionalLight(0xfff1e6, 1.6); key.position.set(3, 5, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd4ff, 0.35); fill.position.set(-6, 1, 4); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xff4a3d, 2.2); rim.position.set(-4, 4, -5); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xffd2c4, 0.9); rim2.position.set(5, 3, -4); scene.add(rim2);
+
+  /* Materiais: pele de vinil fosco, moletom de algodão com brilho aveludado */
+  const phys = (o) => new THREE.MeshPhysicalMaterial(Object.assign({envMapIntensity:0.35}, o));
+  const skin = phys({color:C.skin, roughness:0.58, sheen:0.35, sheenColor:new THREE.Color(0xd99a78), sheenRoughness:0.55});
+  const skinShade = phys({color:C.skinDark, roughness:0.6});
+  const cloth = phys({color:C.hoodie, roughness:0.9, sheen:0.6, sheenColor:new THREE.Color(0xc23a36), sheenRoughness:0.7});
+  const rib = phys({color:C.hoodieDark, roughness:0.95, sheen:0.6, sheenColor:new THREE.Color(0xa52a28), sheenRoughness:0.8});
+  const cord = phys({color:C.string, roughness:0.7, sheen:0.6, sheenColor:new THREE.Color(0xffffff)});
+  const metal = phys({color:0xd9d9de, roughness:0.25, metalness:1, envMapIntensity:1});
+  const hairM = phys({color:C.hair, roughness:0.85, sheen:0.4, sheenColor:new THREE.Color(0x6b4a3a), sheenRoughness:0.5});
+  const glossy = phys({color:C.eye, roughness:0.12, clearcoat:1, clearcoatRoughness:0.05});
+  const white = new THREE.MeshBasicMaterial({color:0xffffff});
+
+  const mesh = (g, m, p = [0,0,0], s = [1,1,1]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.scale.set(...s); return o; };
+  const sph = new THREE.SphereGeometry(1, 64, 48);
+  const tube = (pts, r, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 40, r, 12, false), m);
+
+  const avatar = new THREE.Group(); scene.add(avatar);
+
+  /* Tronco: um volume só (perfil torneado), achatado na frente e atrás */
+  const body = new THREE.Group(); avatar.add(body);
+  const prof = [[0,-3.4],[1.1,-3.4],[1.1,-1.2],[1.1,0.3],[1.06,0.66],[0.94,0.88],[0.72,1.02],[0.5,1.1],[0.4,1.12]].map(([x,y]) => new THREE.Vector2(x, y));
+  const torso = mesh(new THREE.LatheGeometry(prof, 96), cloth, [0, 0, 0], [1, 1, 0.74]);
+  body.add(torso);
+
+  /* Braços em cápsula, saindo da linha do ombro */
+  for (const s of [-1, 1]) {
+    const arm = mesh(new THREE.CapsuleGeometry(0.36, 2.6, 24, 32), cloth, [s * 1.02, -0.86, 0.0], [0.95, 1, 0.85]);
+    arm.rotation.z = s * 0.06; body.add(arm);
+  }
+
+  /* Gola canelada e capuz dobrado nas costas */
+  const collar = mesh(new THREE.TorusGeometry(0.42, 0.085, 20, 64), rib, [0, 1.1, 0.0], [1, 1, 0.9]);
+  collar.rotation.x = Math.PI / 2; body.add(collar);
+  body.add(mesh(sph, cloth, [0, 0.98, -0.5], [0.72, 0.3, 0.36]));
+
+  /* Cordões com ilhoses e ponteiras de metal */
+  for (const s of [-1, 1]) {
+    const x = s * 0.16;
+    body.add(tube([[x,1.06,0.44],[x*1.1,0.93,0.72],[x*1.3,0.65,0.805],[x*1.45,0.28,0.835]], 0.032, cord));
+    const eyelet = mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 20), metal, [x, 1.05, 0.47]);
+    eyelet.rotation.x = -0.5; body.add(eyelet);
+    const tip = mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.16, 16), metal, [x * 1.47, 0.2, 0.84]);
+    body.add(tip);
+  }
+  body.add(mesh(new THREE.CylinderGeometry(0.33, 0.36, 0.5, 32), skinShade, [0, 1.28, 0]));
+
+  /* Cabeça: pivô no pescoço — só ela gira com o mouse */
+  const neck = new THREE.Group(); neck.position.set(0, 1.32, 0); avatar.add(neck);
+  const head = new THREE.Group(); head.position.set(0, 0.98, 0); neck.add(head);
+  const HS = [1, 1.04, 0.96];
+  head.add(mesh(sph, skin, [0, 0, 0], HS));
+  for (const s of [-1, 1]) {
+    head.add(mesh(sph, skin, [s * 0.96, -0.04, -0.04], [0.17, 0.25, 0.12]));
+    head.add(mesh(sph, skinShade, [s * 1.0, -0.04, -0.01], [0.09, 0.15, 0.07]));
+    const eye = mesh(sph, glossy, [s * 0.31, 0.0, 0.875], [0.1, 0.13, 0.065]);
+    eye.userData.eye = true; head.add(eye);
+    const hl = mesh(sph, white, [s * 0.31 + 0.035, 0.05, 0.935], [0.026, 0.026, 0.01]); hl.userData.eye = true; head.add(hl);
+    head.add(tube([[s*0.16,0.27,0.92],[s*0.32,0.32,0.89],[s*0.48,0.27,0.81]], 0.042, hairM));
+  }
+  head.add(mesh(sph, skin, [0, -0.14, 0.955], [0.1, 0.085, 0.085]));
+  head.add(tube([[-0.16,-0.4,0.865],[-0.06,-0.47,0.89],[0.06,-0.47,0.89],[0.16,-0.4,0.865]], 0.026, phys({color:C.mouth, roughness:0.5})));
+
+  /* Óculos sem aro, lentes retangulares com cantos levemente arredondados */
+  const gun = phys({color:0x6a6d74, roughness:0.28, metalness:1, envMapIntensity:1});
+  const lensM = phys({color:0xffffff, roughness:0.02, transparent:true, opacity:0.1, clearcoat:1, envMapIntensity:1.2, depthWrite:false});
+  const edgeM = new THREE.LineBasicMaterial({color:0xeef1f5, transparent:true, opacity:0.9});
+  const lw2 = 0.25, lh2 = 0.17, lr = 0.035;
+  const ls = new THREE.Shape();
+  ls.moveTo(-lw2 + lr, -lh2); ls.lineTo(lw2 - lr, -lh2); ls.quadraticCurveTo(lw2, -lh2, lw2, -lh2 + lr);
+  ls.lineTo(lw2, lh2 - lr); ls.quadraticCurveTo(lw2, lh2, lw2 - lr, lh2);
+  ls.lineTo(-lw2 + lr, lh2); ls.quadraticCurveTo(-lw2, lh2, -lw2, lh2 - lr);
+  ls.lineTo(-lw2, -lh2 + lr); ls.quadraticCurveTo(-lw2, -lh2, -lw2 + lr, -lh2);
+  const lensG = new THREE.ShapeGeometry(ls, 16);
+  const edgeG = new THREE.BufferGeometry().setFromPoints(ls.getPoints(24).map(p => new THREE.Vector3(p.x, p.y, 0)));
+  const glasses = new THREE.Group(); head.add(glasses);
+  for (const s of [-1, 1]) {
+    const lens = new THREE.Group();
+    lens.position.set(s * 0.33, 0.02, 1.0); lens.rotation.y = s * 0.14;
+    lens.add(new THREE.Mesh(lensG, lensM));
+    lens.add(new THREE.LineLoop(edgeG, edgeM));
+    glasses.add(lens);
+    /* hastes: saem do canto de cima da lente, contornam a cabeça e apoiam na orelha */
+    glasses.add(tube([[s*0.55,0.1,0.96],[s*0.72,0.1,0.86],[s*0.93,0.09,0.5],[s*1.03,0.07,0.08],[s*1.02,-0.02,-0.12]], 0.013, gun));
+    glasses.add(tube([[s*1.02,-0.02,-0.12],[s*1.0,-0.1,-0.22],[s*0.97,-0.2,-0.24]], 0.022, phys({color:0x18181b, roughness:0.6})));
+    glasses.add(mesh(new THREE.BoxGeometry(0.045, 0.03, 0.03), gun, [s * 0.555, 0.1, 0.955]));
+    /* plaquetas do nariz */
+    glasses.add(tube([[s*0.1,0.08,1.0],[s*0.1,0.0,0.99],[s*0.085,-0.06,0.975]], 0.008, gun));
+    glasses.add(mesh(sph, phys({color:0xffffff, roughness:0.1, transparent:true, opacity:0.45}), [s * 0.08, -0.07, 0.975], [0.025, 0.04, 0.012]));
+  }
+  /* ponte fina entre as lentes */
+  glasses.add(tube([[-0.11,0.09,1.0],[-0.05,0.11,1.02],[0.05,0.11,1.02],[0.11,0.09,1.0]], 0.012, gun));
+
+  /* Cabelo crespo curto: base + cachos instanciados seguindo a linha do cabelo */
+  const capG = new THREE.SphereGeometry(1.035, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.47);
+  const hcap = mesh(capG, hairM, [0, 0.04, -0.03], HS); hcap.rotation.x = -0.32; head.add(hcap);
+  const coil = new THREE.IcosahedronGeometry(1, 3);
+  const N = 700, curls = new THREE.InstancedMesh(coil, hairM, N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  let n = 0, guard = 0;
+  while (n < N && guard++ < 20000) {
+    v.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
+    if (v.lengthSq() > 1 || v.lengthSq() < 0.01) continue;
+    v.normalize();
+    const line = v.z > 0 ? 0.5 - 0.12 * Math.abs(v.x) : 0.2 + 0.3 * v.z; // testa mais alta, nuca mais baixa
+    if (v.y < line) continue;
+    const top = (v.y - line) / (1 - line);
+    const r = 1.04 + 0.03 + top * 0.12 + Math.random() * 0.03;
+    v.set(v.x * HS[0] * r, v.y * HS[1] * r, v.z * HS[2] * r);
+    const k = 0.1 + Math.random() * 0.07 + top * 0.04;
+    sc.set(k, k * (0.85 + Math.random() * 0.25), k);
+    q.setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3));
+    curls.setMatrixAt(n, m4.compose(v, q, sc));
+    curls.setColorAt(n, col.setHex(C.hair).multiplyScalar(0.75 + Math.random() * 0.5));
+    n++;
+  }
+  curls.count = n; head.add(curls);
+
+  const eyes = head.children.filter(o => o.userData.eye);
+  eyes.forEach(e => e.userData.sy = e.scale.y);
+
+  /* Posição: no hero ocupa o espaço central; ao descer, encolhe e fica no canto */
+  let lw = 0, lh = 0;
+  const place = () => {
+    const s = stage.getBoundingClientRect();
+    const small = innerWidth < 700;
+    const dw = small ? 110 : Math.min(230, innerWidth * 0.2), dh = dw * 1.25;
+    const dx = innerWidth - dw - (small ? 8 : 20), dy = innerHeight - dh - (small ? 8 : 16);
+    let p = Math.max(0, Math.min(1, -s.top / (s.height * 0.55)));
+    p = p * p * (3 - 2 * p);
+    const L = (a, b) => a + (b - a) * p;
+    const w = L(s.width, dw), h = L(s.height, dh);
+    layer.style.transform = `translate(${L(s.left, dx)}px,${L(s.top, dy)}px)`;
+    layer.style.setProperty('--p', p.toFixed(3));
+    if (Math.abs(w - lw) > 0.5 || Math.abs(h - lh) > 0.5) {
+      lw = w; lh = h;
+      layer.style.width = w + 'px'; layer.style.height = h + 'px';
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 0.8 ? 14 : 11;
+      camera.updateProjectionMatrix();
+    }
+  };
+  place();
+
+  /* Seguir o mouse */
+  const target = {x:0, y:0};
+  let lastMove = -10;
+  const onPoint = (cx, cy) => {
+    const r = layer.getBoundingClientRect();
+    const hx = r.left + r.width / 2, hy = r.top + r.height * 0.32;
+    target.y = Math.max(-1, Math.min(1, (cx - hx) / (innerWidth * 0.5)));
+    target.x = Math.max(-1, Math.min(1, (cy - hy) / (innerHeight * 0.5)));
+    lastMove = performance.now() / 1000;
+  };
+  addEventListener('pointermove', e => onPoint(e.clientX, e.clientY), {passive:true});
+  addEventListener('touchmove', e => { const t = e.touches[0]; if (t) onPoint(t.clientX, t.clientY); }, {passive:true});
+
+  let nextBlink = 2;
+
+  const tick = () => {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
+    place();
+    const t = performance.now() / 1000;
+    let ty = target.y, tx = target.x;
+    if (t - lastMove > 4 && !reduce) { ty = Math.sin(t * 0.5) * 0.45; tx = Math.sin(t * 0.8) * 0.12 - 0.05; }
+    head.rotation.y += (ty * 0.75 - head.rotation.y) * 0.08;
+    head.rotation.x += (tx * 0.4 - head.rotation.x) * 0.08;
+    neck.rotation.y = head.rotation.y * 0.25;
+    avatar.rotation.y += (ty * 0.12 - avatar.rotation.y) * 0.05;
+    if (!reduce) avatar.position.y = Math.sin(t * 1.6) * 0.04;
+    let blink = 1;
+    if (!reduce) { if (t > nextBlink) nextBlink = t + 2.5 + Math.random() * 3; const d = nextBlink - t; if (d < 0.12) blink = Math.abs(d - 0.06) / 0.06 * 0.9 + 0.1; }
+    eyes.forEach(e => e.scale.y = e.userData.sy * blink);
+    renderer.render(scene, camera);
+  };
+  tick();
+}
+
+/* Animação de entrada das seções */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), {threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* Copiar e-mail */
+const copy = document.getElementById('copy');
+copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('erik.v.almeida@gmail.com'); copy.textContent = 'E-mail copiado!'; }
+  catch { copy.textContent = 'Selecione e copie o e-mail acima'; }
+  setTimeout(() => copy.textContent = 'Copiar e-mail', 2500);
+});
+}
+</script>
+</body>
+</html>
