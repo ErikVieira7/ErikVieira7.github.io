@@ -14,9 +14,10 @@ const lib = document.createElement('script');
 lib.src = 'three.min.js';
 lib.onload = async () => {
   try {
-    const imgs = ['vale', 'painel', 'postos', 'historico'].map(n => $('i-' + n));
+    // Cópias fora da página: em uma imagem visível, width é o tamanho na tela, e a textura sairia vazia.
+    const imgs = ['vale', 'painel', 'postos', 'historico'].map(n => Object.assign(new Image(), { src: $('i-' + n).src }));
     await Promise.all(imgs.map(i => i.decode()));
-    montar(window.THREE, imgs);
+    await montar(window.THREE, imgs);
   } catch (e) {
     document.documentElement.classList.remove('tres');
     console.warn('Sem 3D, versão plana:', e.message);
@@ -24,7 +25,7 @@ lib.onload = async () => {
 };
 document.head.append(lib);
 
-function montar(T, imgs) {
+async function montar(T, imgs) {
   const r = new T.WebGLRenderer({ canvas: palco.querySelector('canvas'), antialias: true, alpha: true });
   r.outputEncoding = T.sRGBEncoding;
   r.toneMapping = T.ACESFilmicToneMapping;
@@ -331,9 +332,9 @@ function montar(T, imgs) {
       });
     }
     cam.rotation.set(my * -.012, mx * -.02, 0);
-
-    /* textos */
-    const some = 1 - suave(.08, .42, t);
+  };
+  const abertura = p => {
+    const t = lim(p), some = 1 - suave(.08, .42, t);
     [...topo.children].forEach(el => { el.style.opacity = some; el.style.visibility = some < .02 ? 'hidden' : ''; });
   };
 
@@ -365,7 +366,7 @@ function montar(T, imgs) {
       mx += (px - mx) * seg * .7; my += (py - my) * seg * .7;
       if (abre < 1) abre = Math.min(1, abre + dt / 1.3);
     }
-    textos(); pose(cur); r.render(cena, cam);
+    textos(); abertura(cur); pose(cur); r.render(cena, cam);
     const mexe = cur !== q || Math.abs(px - mx) + Math.abs(py - my) > .004 || abre < 1;
     if (!calmo.matches && mexe && visivel) acordar();
   };
@@ -375,9 +376,16 @@ function montar(T, imgs) {
     r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(L, H, false);
     cam.aspect = A; cam.updateProjectionMatrix(); acordar();
   };
+  // Aquecimento: desenha uma vez cada trecho com o palco escondido, para a rolagem não engasgar na estreia.
+  L = innerWidth; H = innerHeight; A = L / H;
+  r.setSize(L, H, false); cam.aspect = A; cam.updateProjectionMatrix();
+  moldar(.4);
+  for (const p of [.05, .5, .9, 2, 3.5, 4.5, 5]) {
+    pose(p); r.render(cena, cam);
+    await new Promise(requestAnimationFrame);
+  }
   document.documentElement.classList.add('tres');
   aoMudarFatia = f => { moldar(f); acordar(); };
-  moldar(lim((+($('sobra').dataset.f || 0))));
   $('conta').dispatchEvent(new Event('input'));
   medir(); cur = alvo();
   addEventListener('resize', medir);
